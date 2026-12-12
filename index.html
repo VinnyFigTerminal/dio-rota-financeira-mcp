@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rota Financeira · Planeje sua viagem</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#172f32;font:16px/1.5 system-ui,sans-serif}header,main{max-width:1110px;margin:auto;padding:24px}header,.row,form{display:flex;align-items:center;justify-content:space-between;gap:10px}header b{font-size:21px;letter-spacing:-1px}small,.label{font-size:13px;color:#496063}main{display:grid;grid-template-columns:340px 1fr;gap:24px;padding-top:10px}aside,article{border-radius:24px;background:white;overflow:hidden;border:1px solid #dde4df}aside{align-self:start}section{padding:22px}h1,h2,p{margin:0 0 10px}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #ccd9d5;border-radius:14px;padding:10px 13px;min-width:0}button,select{cursor:pointer}button:hover{background:#dcf5ed}input{width:100%}form button,.primary{background:#07594e;color:white;border:none}form button:hover,.primary:hover{background:#187766}.hero{background:#133f44;color:white;position:relative;padding-bottom:0}.hero svg{display:block;width:calc(100% + 44px);margin:0 -22px}.hero .label{color:#baf6dd;letter-spacing:2px}.row{padding:10px 0;border-bottom:1px solid #edf0eb;font-size:14px}article{display:flex;flex-direction:column;min-height:630px}article section:first-child{border-bottom:1px solid #edf0eb;display:flex;gap:14px;align-items:center}.avatar{border-radius:50%;background:#c3f1dc;color:#07594e;font-size:26px;padding:6px 15px}#log{flex:1 1 340px;overflow:auto;padding:22px}.bubble{background:#f0f5f2;padding:15px 18px;border-radius:4px 19px 19px;max-width:95%;margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}.me{background:#07594e;color:white;width:fit-content;margin-left:auto;border-radius:19px 4px 19px 19px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}.chips button{font-size:13px;padding:8px 11px;border-radius:22px}details{margin-top:14px}summary{cursor:pointer}table{width:100%;font-size:13px;text-align:left}td:last-child,th:last-child{text-align:right}td{padding:5px 0}footer{padding:0 18px 20px;text-align:center}#reset{margin-left:auto;font-size:13px}label{display:block;margin:14px 0 5px}
+@media(max-width:780px){main{display:flex;flex-direction:column;padding:10px}aside,article{width:100%}header{padding:14px}header b{font-size:17px}.hero svg{position:absolute;right:0;bottom:0;width:45%;margin:0}.hero{padding-bottom:10px}section{padding:15px}article{min-height:560px}#log{padding:13px}.row{padding:6px 0}header small{max-width:125px}form button{padding:11px}}
+</style>
+<header><b>✈ &nbsp;Rota Financeira</b><small>Dados fictícios · Dezembro de 2026</small></header>
+<main><aside><section class="hero"><div class="label">PACOTE EM ANÁLISE</div><h1>Lisboa</h1><p>5 noites · 1 viajante</p>
+<svg viewBox="0 0 340 130" role="img" aria-label="Ilustração de Lisboa ao pôr do sol"><circle cx="252" cy="58" r="44" fill="#ffcf80"/><path fill="#438983" d="M0 66 Q85 10 185 80 T340 57V130H0"/><path fill="#94dbcc" d="M0 98H340V130H0"/><path fill="none" stroke="#f9895c" stroke-width="4" d="M0 52Q68 71 104 16Q196 120 312 12L340 44M0 75H340M104 110V10M312 110V8"/><path fill="#f7e5bc" d="M0 80H47V62H85V98H127V71H167V130H0"/><path fill="#ec8358" d="M39 62L65 44L92 62M119 71L148 53L175 71"/><path stroke="#14464c" stroke-width="9" stroke-dasharray="9 10" d="M9 100H80M136 86H164"/><path stroke="#fff" d="M220 108h36m-7 10h34"/></svg></section>
+<section><h2>Seu orçamento</h2><small>Saldo em 12 dez · valores de exemplo</small><div id="accounts"></div>
+<label for="cost">Preço do pacote em reais</label><form id="sim"><input id="cost" type="number" min="0.01" max="99999999" step=".01" required value="4800"><button>Simular</button></form>
+<details><summary>Extrato do mês</summary><div id="ledger"></div></details></section></aside>
+<article><section><span class="avatar">✦</span><div><strong>Guia de orçamento</strong><br><small>Chat local · sem conexão bancária</small></div><button id="reset">Reiniciar</button></section>
+<div id="log" role="log" aria-live="polite"></div><section><div class="chips"><button>Qual é meu saldo?</button><button>Gastos por categoria</button><button>3 padrões de gasto</button><button>Dívida do cartão</button><button>Cabe no orçamento?</button></div>
+<form id="chat"><input id="question" aria-label="Pergunta" required maxlength="220" placeholder="Ex.: Quanto gastei em transporte?"><button>Enviar</button></form></section></article></main>
+<footer><small>Câmbio simulado e fixo · US$ 1 = R$ 5,00 · Sem cotação ao vivo, impostos ou tarifas. Não informe dados pessoais.</small></footer>
+<script>
+const tx=[
+[1,'Salário','Corrente',-1800],[2,'Mercado','Corrente',80],[3,'Transporte','Cartão',20],[4,'Alimentação','Cartão',40],[6,'Transporte','Corrente',15],[7,'Mercado','Corrente',60],[8,'Alimentação','Cartão',35],[10,'Transporte','Cartão',25],[11,'Alimentação','Corrente',45],[12,'Hospedagem','Cartão',160]];
+const cash=1250,debt=280,rate=5;
+const money=(n,c='BRL')=>n.toLocaleString('pt-BR',{style:'currency',currency:c});
+const both=n=>money(n,'USD')+' · '+money(n*rate);
+const sum=rows=>rows.reduce((s,r)=>s+r[3],0);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function answer(input,price=4800){
+ const q=norm(input),card=q.includes('cartao'),checking=q.includes('corrente');
+ if(/viagem|simul|pacote|cabe|orcamento|lisboa/.test(q)){
+ const left=(cash-debt)*rate-price;
+ return 'Conta corrente menos dívida do cartão: '+money((cash-debt)*rate)+'.\nPacote: '+money(price)+'. '+(left<0?'Faltariam ':'Sobrariam ')+money(Math.abs(left))+'.\nA simulação considera somente os saldos exibidos. Outras despesas ficam de fora.'}
+ const out=tx.filter(r=>r[3]>0),travel=out.filter(r=>r[1]==='Transporte'),onCard=sum(out.filter(r=>r[2]==='Cartão'));
+ if(/padro|padrao|tendencia/.test(q))return '1. Hospedagem é a maior categoria: '+both(sum(out.filter(r=>r[1]==='Hospedagem')))+' em uma compra.\n2. Transporte aparece em três dias (3, 6 e 10), com média de '+both(sum(travel)/travel.length)+'.\n3. O cartão concentra '+(100*onCard/sum(out)).toFixed(1).replace('.',',')+'% das saídas: '+both(onCard)+' de '+both(sum(out))+'.';
+ if(/extrato|transac|lancamento/.test(q))return 'Abra “Extrato do mês” no painel de orçamento para ver datas, contas e valores.';
+ if(/recebi|renda|entrada|salario/.test(q))return 'Entrada na conta corrente em 1º de dezembro: '+both(-sum(tx.filter(r=>r[3]<0)))+'.';
+ if(/gast|despes|categoria|saida|mercado|alimentacao|transporte|hospedagem/.test(q)){
+ if(/ontem|semana|passado|hoje|novembro|dia |janeiro/.test(q))return 'O resumo cobre apenas 1 a 12 de dezembro de 2026. Consulte o extrato para ver os dias.';
+ let rows=tx.filter(r=>r[3]>0&&(!card||checking||r[2]==='Cartão')&&(!checking||card||r[2]==='Corrente'));
+ let cats=[...new Set(tx.filter(r=>r[3]>0).map(r=>r[1]))],chosen=cats.filter(c=>q.includes(norm(c)));
+ if(chosen.length){cats=chosen;rows=rows.filter(r=>cats.includes(r[1]))}
+ return 'Saídas de 1 a 12 dez · '+(card===checking?'ambas as contas':card?'cartão':'corrente')+'\n'+cats.map(c=>c+': '+both(sum(rows.filter(r=>r[1]===c)))).join('\n')+'\nTotal: '+both(sum(rows));
+ }
+ if(/saldo|divida|cartao|conta|disponivel/.test(q))return (card&&!checking?'':'Disponível na corrente: '+both(cash)+'.\n')+'Dívida do cartão: '+both(debt)+'. O saldo positivo do cartão é o valor devido, não dinheiro disponível.';
+ return 'Posso mostrar saldos, entradas, extrato, gastos por conta ou categoria, três padrões e a simulação de Lisboa. Experimente “Gastos no cartão”.';
+}
+
+const $=id=>document.getElementById(id);
+for(const [label,n] of [['Corrente',cash],['Dívida do cartão',debt]])$('accounts').innerHTML+='<div class="row"><span>'+label+'</span><b>'+both(n)+'</b></div>';
+$('ledger').innerHTML='<table><tr><th>Dez</th><th>Categoria</th><th>Conta</th><th>USD</th></tr>'+tx.map(([d,c,a,v])=>'<tr><td>'+d+'</td><td>'+c+'</td><td>'+a+'</td><td>'+(-v).toFixed(2)+'</td></tr>').join('')+'</table><small>No extrato visual, saídas aparecem com sinal negativo.</small>';
+function add(s,me=false){let el=document.createElement('div');el.className='bubble'+(me?' me':'');el.textContent=s;$('log').append(el);$('log').scrollTop=$('log').scrollHeight}
+function start(){$('log').replaceChildren();$('cost').value=4800;$('question').value='';add('Vamos planejar Lisboa? Posso comparar o preço do pacote com seu saldo após descontar a dívida do cartão. Você também pode perguntar sobre os gastos do mês.')}
+function ask(s){if(!s.trim())return;if(/viagem|simul|pacote|cabe|orcamento|lisboa/.test(norm(s))&&!$('cost').reportValidity())return;add(s,true);add(answer(s,Number($('cost').value)));$('question').value='';$('log').scrollIntoView({block:'nearest'})}
+$('reset').onclick=start;
+$('sim').onsubmit=e=>{e.preventDefault();ask('O pacote de '+money(Number($('cost').value))+' cabe no orçamento?')};
+$('chat').onsubmit=e=>{e.preventDefault();ask($('question').value)};
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>ask(b.textContent));start();
+</script></html>
